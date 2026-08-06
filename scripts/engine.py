@@ -1,5 +1,21 @@
 # -*- coding: utf-8 -*-
-"""탄산오름 3종 최종 생성 — 직접 zip 재구성 (복제 슬라이드 별도 파트 생성 포함)."""
+"""[사용 중단 — 이력 보존용] 탄산오름 3종 생성 1세대 엔진.
+
+이 파일을 실행하지 마라. 대체본은 `scripts/tansan/pptx_engine.py` 다.
+
+남아 있는 문제 (그래서 대체되었다)
+  - `[Content_Types].xml` 을 갱신하지 않아 복제한 slideN.xml 에 Override 가 없다
+  - notesSlide 를 복제하지 않아 여러 슬라이드가 같은 노트를 가리킨다
+  - python-pptx 를 임포트하므로 설치 없이는 동작하지 않는다
+  - 채우기를 python-pptx 로 하면 `slides[i].part` 매핑이 어긋난다 (HANDOFF §7.2.1)
+
+새 엔진은 외부 의존성 없이 OPC 패키지를 처음부터 재조립하고,
+`scripts/smoke_test.py` 로 6개 조립 계획 전부를 회귀 검증한다.
+"""
+raise SystemExit(
+    "scripts/engine.py 는 사용 중단됐다. "
+    "`python -m scripts.build_all --run runs/<잡>` 을 쓴다."
+)
 import datetime, io, re, zipfile
 from xml.etree import ElementTree as ET
 from pptx.util import Pt

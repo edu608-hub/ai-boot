@@ -1,5 +1,15 @@
 # -*- coding: utf-8 -*-
-import copy, os, shutil
+"""[사용 중단 — 이력 보존용] python-pptx 기반 텍스트·표·노트 헬퍼.
+
+zip 재조립으로 만든 파일에서는 `slides[i].part` 매핑이 어긋나 오작동한다
+(HANDOFF §7.2.1·§7.4). 대체: `scripts/tansan/pptx_engine.py` 가 도형 이름으로
+직접 XML 을 치환한다 — python-pptx 를 쓰지 않는다.
+"""
+raise SystemExit(
+    "scripts/ci_helper.py 는 사용 중단됐다. scripts/tansan/pptx_engine.py 를 쓴다."
+)
+
+import copy, os, shutil  # noqa: E402  (아래는 이력 보존용 원문)
 from pptx import Presentation
 from pptx.util import Pt
 from pptx.dml.color import RGBColor

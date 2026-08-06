@@ -1,5 +1,17 @@
 # -*- coding: utf-8 -*-
-import datetime, engine
+"""[사용 중단 — 이력 보존용] 회사소개서 채우기 1세대 스크립트.
+
+실행하면 `Presentation.save()` 로 저장하기 때문에 **파일이 손상된다**
+(Duplicate name 경고 + PDF 변환 시 0페이지). HANDOFF §7.3 참조.
+
+대체: `runs/<잡>/content/{자료명}.json` 작성 → `python -m scripts.build_all --run runs/<잡>`
+"""
+raise SystemExit(
+    "scripts/gen_all.py 는 사용 중단됐다 (저장 시 파일 손상). "
+    "`python -m scripts.build_all --run runs/<잡>` 을 쓴다."
+)
+
+import datetime, engine  # noqa: E402,F401  (아래는 이력 보존용 원문)
 
 DATE_STR = datetime.date(2026, 8, 6).strftime("%Y.%m.%d")
 DATE_FILE = datetime.date(2026, 8, 6).strftime("%Y%m%d")

@@ -1,18 +1,24 @@
-# 디버깅/중간 파일
-dbg*.pptx
-tmp*.pptx
-*_buildtmp.pptx
-*_final.py
-*_unified.py
-verify*.py
-dump*.py
-seq_engine.py
-clone_engine.py
-rels_engine.py
-engine_backup.py
+# 디버깅/중간 파일 (리포 루트 한정 — scripts/ 아래 정식 모듈까지 무시되면 안 된다)
+/dbg*.pptx
+/tmp*.pptx
+/*_buildtmp.pptx
+/*_final.py
+/*_unified.py
+/dump*.py
+/seq_engine.py
+/clone_engine.py
+/rels_engine.py
+/engine_backup.py
 
 # PDF 변환 결과
 *.pdf
+
+# 파이프라인 상태 (세션마다 달라지는 런타임 값)
+.claude/state/
+
+# 파이썬
+__pycache__/
+*.py[cod]
 
 # 개인/캐시
 .pi/

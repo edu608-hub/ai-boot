@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python .claude/hooks/session_start.py", "timeout": 20 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python .claude/hooks/user_prompt.py", "timeout": 20 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "python .claude/hooks/guard_write.py", "timeout": 30 }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "python .claude/hooks/guard_bash.py", "timeout": 30 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "python .claude/hooks/post_write.py", "timeout": 60 }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "python .claude/hooks/post_bash.py", "timeout": 60 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python .claude/hooks/stop_gate.py", "timeout": 30 }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python -m scripts.selfcheck:*)",
+      "Bash(python -m scripts.validate_content:*)",
+      "Bash(python -m scripts.build_all:*)",
+      "Bash(python -m scripts.run_checklist:*)",
+      "Read(./source/**)",
+      "Read(./spec/**)",
+      "Read(./runs/**)",
+      "Read(./outputs/**)"
+    ],
+    "deny": [
+      "Write(./source/**)",
+      "Edit(./source/**)",
+      "Write(./outputs/**)",
+      "Edit(./outputs/**)",
+      "Write(./.claude/state/**)",
+      "Edit(./.claude/state/**)"
+    ]
+  }
+}

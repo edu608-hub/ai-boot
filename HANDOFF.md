@@ -5,6 +5,22 @@
 **작성 주체:** Timely(코딩 에이전트) + 사용자 협업
 **상태를 한 줄:** 스킬 9종 + spec(단일 원천 문서) + 원천 자료 3종 + python-pptx 생성 엔진 + 실제 생성 산출물 3종을 하나의 리포에 정리한 핸드오프 패키지.
 
+> ## ⚠️ 이 문서는 1세대 기록이다 (2026-08-06 오전)
+>
+> 같은 날 오후에 하네스가 재구성되었다. **현재 운영 문서는 아래를 본다.**
+>
+> | 지금 볼 것 | 무엇 |
+> |---|---|
+> | `README.md` | 하네스 전체 구조와 빠른 시작 |
+> | `spec/spec.md` | 규격 확정본 v14 (이 문서의 `spec/spec-13.md` 를 대체) |
+> | `spec/pipeline.md` | 상태 기계 · 게이트 · 파일 계약 |
+> | `.claude/skills/` | 운영 스킬 6종 (`skill/` 9종은 역할 정의 원문으로 보존) |
+> | `.claude/hooks/` | 게이트 G1~G10 — 규칙을 실제로 강제하는 층 |
+> | `scripts/tansan/` | 무의존 엔진·검증기 (`scripts/engine.py` 등 1세대는 실행 차단됨) |
+>
+> **이 문서의 가치는 §7 의 실패 기록이다.** 어떤 방식이 왜 깨졌는지가 적혀 있고,
+> 현재 엔진은 그 실패를 피하도록 설계되었다. §11 에 해결 여부를 표시했다.
+
 ---
 
 ## 1. 이 리포가 무슨 프로젝트인가
@@ -238,13 +254,28 @@ git push
 
 ---
 
-## 11. 후속 작업/주의사항
+## 11. 후속 작업/주의사항 — 해결 현황 (2026-08-06 오후 갱신)
 
-1. **gen_all.py의 python-pptx save 문제 해결**: 현재 gen_all.py는 저장 시 파일이 손상된다. 텍스트 채우기를 `<a:t>` XML 직접 치환 방식으로 전환하고, zip 직접 재구성으로 최종 저장하는 방식으로 개편 필요.
-2. **제품소개서·B2B 제안서 채우기 스크립트 작성**: 현재는 회사소개서 채우기(gen_all.py)만 있으며, 제품소개서·B2B 제안서는 outputs/에 있는 파일이 생성은 되어 있으나 텍스트 채우기 무결성이 확인 안 됨. 별도 채우기 스크립트 필요.
-3. **PDF 검증 파이프라인**: 생성 후 LibreOffice로 PDF 변환해 슬라이드 순서·텍스트 반영을 자동 검증하는 스크립트 추가 권장.
-4. **원천 자료 변경 관리**: source/의 3종은 변경 금지 참고용. 향후 팩트시트·템플릿이 갱신되면 chatbot이 참조하는 사본을 갱신하는 절차를 정함.
-5. **검증: checklist 스킬 21항목**: outputs/ 3종이 완성되면 checklist 스킬(성공 기준 21항목)로 통과/실패 + 근거 + 재작업 지시를 수행해야 함.
+| # | 1세대 과제 | 상태 | 해결 방식 |
+|---|---|---|---|
+| 1 | gen_all.py 의 python-pptx save 손상 | **해결** | `scripts/tansan/pptx_engine.py` 가 python-pptx 없이 OPC 를 재조립하고 `<a:t>` 를 직접 치환한다. `gen_all.py`·`engine.py`·`ci_helper.py` 는 실행 시 중단되도록 막았다 |
+| 2 | 제품소개서·B2B 제안서 채우기 스크립트 부재 | **해결** | 자료별 스크립트를 따로 두지 않는다. 콘텐츠 JSON + 단일 빌더(`scripts/build_all.py`)로 3종을 같은 경로로 만든다 |
+| 3 | PDF 변환 검증 파이프라인 | **대체** | 이 환경에 LibreOffice 가 없어 PDF 대신 **OPC 구조 검증**(`scripts/tansan/verify.py`)으로 판정한다. zip 무결성·Content_Types 정합·rels 해석·sldIdLst 순서·노트 역참조·더미 문구 잔존까지 본다. 1세대의 손상 사례는 전부 이 검사에 걸린다 |
+| 4 | 원천 자료 변경 관리 | **해결** | `source/**` 는 훅(G2)이 쓰기·삭제를 막는다. 갱신은 담당자 확인을 거쳐 사람이 한다 |
+| 5 | 체크리스트 21항목 판정 | **해결** | `scripts/run_checklist.py` 가 자동 17 · 대리 2 · 수동 1 · 자동(조건부) 1 로 판정하고 `review_result_*.md` 를 낸다. `Stop` 훅(G10)이 판정 없이 턴을 끝내지 못하게 한다 |
+
+### 1세대 자산에서 발견해 고친 모순
+
+| 발견 | 조치 |
+|---|---|
+| 자리표시자 맵 §4 의 B2B 조립 순서가 9장인데 규격은 12~18장 | `spec/deck-plans.md` 에서 13장으로 확정. 국문 3종·영문 3종 모두 규격 범위 안으로 재설계 |
+| spec 이 "B2B 3·6·7번" 을 물리 번호로 지정 — 간지가 늘면 번호가 밀림 | **논리 슬라이드 ID**(`B3_FIT`/`B6_SCENARIO`/`B7_SUPPLY`) 도입. 체크리스트도 ID 로 판정 |
+| 성공기준이 요구한 "브랜드 메시지 표준셋 단일 문서" 가 없었음 | `spec/brand-messages.md` 신설. 기계 판독 표로 만들어 3종 인용을 검증 |
+| 맵 문서에 IMAGE/COMPARE/STATS 의 `TITLE`·`SUBTITLE`·`SOURCE_NOTE` 누락 | 템플릿 실측으로 보강 (`spec/deck-plans.md` §5 말미에 차이표) |
+| TABLE_EN 자리표시자 이름이 실제로는 `TITLE_EN2`/`SUBTITLE_EN2`/`SOURCE_NOTE_EN2` | 실측 채택 |
+| 템플릿 `[Content_Types].xml` 에 존재하지 않는 slideMaster2~11 Override 잔존 | 빌더가 Content_Types 를 실제 파트 기준으로 재생성해 제거 |
+| `.gitignore` 의 `verify*.py`·`dump*.py` 가 `scripts/tansan/verify.py` 까지 무시 | 루트 한정 패턴으로 수정 |
+| 영문 덱에 쓸 SECTION/IMAGE/COMPARE/STATS/CLOSING 대응 레이아웃이 템플릿에 없음 | 영문 덱은 `COVER_EN`/`BULLETS_EN`/`TABLE_EN` 3종만으로 구성하도록 조립 계획을 다시 짬 |
 
 ---
 
