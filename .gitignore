@@ -1,0 +1,25 @@
+# 디버깅/중간 파일
+dbg*.pptx
+tmp*.pptx
+*_buildtmp.pptx
+*_final.py
+*_unified.py
+verify*.py
+dump*.py
+seq_engine.py
+clone_engine.py
+rels_engine.py
+engine_backup.py
+
+# PDF 변환 결과
+*.pdf
+
+# 개인/캐시
+.pi/
+.env
+.env.*
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
